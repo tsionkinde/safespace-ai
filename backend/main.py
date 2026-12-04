@@ -1,0 +1,34 @@
+import os
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from database import Base, engine
+from routers import auth, analysis, incidents, evidence
+
+# Create database tables
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(
+    title="SafeSpace API",
+    description="AI-Powered Digital Safety & Evidence Protection Platform",
+    version="1.0.0",
+)
+
+origins = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in origins],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(auth.router)
+app.include_router(analysis.router)
+app.include_router(incidents.router)
+app.include_router(evidence.router)
+
+
+@app.get("/api/health")
+def health_check():
+    return {"status": "ok", "service": "SafeSpace AI + EvidenceVault"}
